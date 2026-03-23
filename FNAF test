@@ -1,0 +1,86 @@
+local W = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+local RS, LP = game:GetService("ReplicatedStorage"), game:GetService("Players").LocalPlayer
+local PlayerGui = LP:WaitForChild("PlayerGui")
+
+local Win = W:CreateWindow({
+    Title = "Uro Hub | FNAF 1 ESP Only",
+    Author = "โดย Gemini & Uro",
+    Icon = "ghost",
+    Folder = "FNAF1_ESP"
+})
+
+Win:EditOpenButton({
+    Title = "FNAF ESP",
+    Icon = "eye",
+    CornerRadius = UDim.new(0,16),
+    StrokeThickness = 2,
+    Color = ColorSequence.new(Color3.fromHex("FF0F7B"), Color3.fromHex("F89B29")),
+    Enabled = true,
+    Draggable = true
+})
+
+-- ข้อมูล FNAF 1 - Highlight เต็นท์กลับมาแล้วมึง!! 555+
+getgenv().FNAF_ESP_DATA = {
+    Freddy = {P={"Animatronics","Freddy","FreddyNPC"}, CO=Color3.new(1, 0.2, 0), CF=Color3.new(0.6, 0.35, 0.1), GN="FreddyFNAFESPGUI"},
+    Bonnie = {P={"Animatronics","Bonnie","BonnieNPC"}, CO=Color3.new(0, 0, 1), CF=Color3.new(0.4, 0.4, 1), GN="BonnieFNAFESPGUI"},
+    Chica = {P={"Animatronics","Chica","ChicaNPC"}, CO=Color3.new(1, 1, 0), CF=Color3.new(1, 1, 0.4), GN="ChicaFNAFESPGUI"},
+    Foxy = {
+        P={"Animatronics","Foxy","FoxyNPC"}, CO=Color3.new(1, 0, 0), CF=Color3.new(1, 0.4, 0.4), GN="FoxyFNAFESPGUI",
+        ExtraP={"Animatronics","Foxy","FoxyCurtain"}, ExtraCO=Color3.new(0.5, 0, 1), ExtraCF=Color3.new(0.7, 0.4, 1), ExtraGN="CurtainFNAFESPGUI"
+    }
+}
+
+-- ฟังก์ชันสร้าง Billboard (โชว์เฉพาะชื่อผี ไม่โชว์ชื่อเต็นท์!! 555+)
+local function UpdateNameTag(name, data, state)
+    local gn = data.GN
+    if state then
+        local folder = PlayerGui:FindFirstChild(gn) or Instance.new("ScreenGui", PlayerGui)
+        folder.Name = gn
+        local model = workspace
+        for _, v in ipairs(data.P) do model = model:FindFirstChild(v) if not model then return end end
+        local root = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChildOfClass("BasePart")
+        if root then
+            local bill = folder:FindFirstChild("NameBillboard") or Instance.new("BillboardGui", folder)
+            bill.Name, bill.Size, bill.StudsOffset, bill.AlwaysOnTop, bill.Adornee = "NameBillboard", UDim2.new(0, 150, 0, 50), Vector3.new(0, 4, 0), true, root
+            local label = bill:FindFirstChild("TextLabel") or Instance.new("TextLabel", bill)
+            label.Text, label.TextColor3, label.BackgroundTransparency, label.Size, label.Font, label.TextSize = name, data.CO, 1, UDim2.new(1, 0, 1, 0), Enum.Font.SourceSansBold, 20
+        end
+    else
+        if PlayerGui:FindFirstChild(gn) then PlayerGui[gn]:Destroy() end
+    end
+end
+
+-- ฟังก์ชันสร้าง Highlight (รวมตัวผี + เต็นท์ Foxy ไว้ด้วยกัน!! 555+)
+local function UpdateHighlight(name, data, state)
+    local function CreateHL(path, co, cf, gn, st)
+        local fullGN = gn .. "_HL"
+        if st then
+            local folder = PlayerGui:FindFirstChild(fullGN) or Instance.new("ScreenGui", PlayerGui)
+            folder.Name = fullGN
+            local model = workspace
+            for _, v in ipairs(path) do model = model:FindFirstChild(v) if not model then return end end
+            local hl = folder:FindFirstChild("Highlight") or Instance.new("Highlight", folder)
+            hl.Name, hl.Adornee, hl.OutlineColor, hl.FillColor, hl.FillTransparency = "Highlight", model, co, cf, 0.5
+        else
+            if PlayerGui:FindFirstChild(fullGN) then PlayerGui[fullGN]:Destroy() end
+        end
+    end
+
+    -- ทำของตัวผีหลัก
+    CreateHL(data.P, data.CO, data.CF, data.GN, state)
+    
+    -- ถ้าเป็น Foxy ให้ทำ Highlight ของเต็นท์ด้วย!! (แต่ไม่มีชื่อเด้งนะมึง 555+)
+    if data.ExtraP then
+        CreateHL(data.ExtraP, data.ExtraCO, data.ExtraCF, data.ExtraGN, state)
+    end
+end
+
+local Tab = Win:Tab({Title = "FNAF 1 ESP", Icon = "ghost"})
+
+for name, data in pairs(getgenv().FNAF_ESP_DATA) do
+    local sec = Tab:Section({Title = name})
+    sec:Toggle({Title = "Show Name", Callback = function(v) UpdateNameTag(name, data, v) end})
+    sec:Toggle({Title = "Show Highlight", Callback = function(v) UpdateHighlight(name, data, v) end})
+end
+
+W:Notify({Title = "Uro Hub Fix", Content = "Highlight เต็นท์กลับมาแล้วจ้าาา!! 555+", Duration = 5})
